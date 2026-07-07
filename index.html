@@ -1,0 +1,1194 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#0B0E14">
+<title>El Clásico do Domingo</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icon-192.png">
+
+<style>
+  :root {
+    --bg: #0B0E14;
+    --card: #151A24;
+    --card-alt: #1C2230;
+    --border: #252C3B;
+    --boca-blue: #0B3B8C;
+    --boca-yellow: #FFD400;
+    --river-red: #D1002A;
+    --river-white: #F5F5F5;
+    --grass: #16A34A;
+    --card-yellow: #FACC15;
+    --card-red: #DC2626;
+    --text: #F5F5F5;
+    --text-muted: #8A93A6;
+  }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    padding-bottom: 76px; /* espaço pra bottom nav */
+  }
+
+  header.topbar {
+    padding: 14px 16px 6px;
+    position: sticky;
+    top: 0;
+    background: var(--bg);
+    z-index: 5;
+  }
+  header.topbar .eyebrow {
+    color: var(--text-muted);
+    font-size: 12px;
+    letter-spacing: 2px;
+  }
+  header.topbar h1 {
+    font-size: 20px;
+    margin: 2px 0 0;
+    font-weight: 800;
+  }
+
+  main { padding: 0 16px 16px; max-width: 480px; margin: 0 auto; }
+
+  .tab { display: none; }
+  .tab.active { display: block; animation: fadein .2s ease; }
+  @keyframes fadein { from { opacity: 0; } to { opacity: 1; } }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 16px;
+    margin-bottom: 16px;
+  }
+  .card .label {
+    color: var(--text-muted);
+    font-size: 11px;
+    letter-spacing: 1.5px;
+    margin-bottom: 6px;
+  }
+
+  /* Scoreboard */
+  .scoreboard {
+    display: flex;
+    border-radius: 20px;
+    overflow: hidden;
+    margin-bottom: 16px;
+    position: relative;
+  }
+  .scoreboard .half {
+    flex: 1;
+    padding: 22px 16px;
+  }
+  .scoreboard .boca { background: var(--boca-blue); }
+  .scoreboard .river { background: #EDEDED; }
+  .scoreboard .team-name { font-size: 12px; font-weight: 700; letter-spacing: 1px; }
+  .scoreboard .boca .team-name { color: var(--boca-yellow); }
+  .scoreboard .river .team-name { color: var(--river-red); text-align: right; }
+  .scoreboard .score { font-size: 48px; font-weight: 800; line-height: 1.1; }
+  .scoreboard .boca .score { color: #fff; }
+  .scoreboard .river .score { color: #111; text-align: right; }
+  .scoreboard .sub { font-size: 11px; }
+  .scoreboard .boca .sub { color: var(--boca-yellow); }
+  .scoreboard .river .sub { color: var(--river-red); text-align: right; }
+  .scoreboard .vs {
+    position: absolute; left: 50%; top: 50%;
+    transform: translate(-50%, -50%);
+    background: var(--bg); color: var(--text);
+    font-weight: 800; font-size: 12px;
+    padding: 4px 10px; border-radius: 8px;
+  }
+
+  .btn {
+    min-height: 48px;
+    border: none;
+    border-radius: 12px;
+    font-weight: 700;
+    font-size: 14px;
+    cursor: pointer;
+    color: #fff;
+  }
+  .btn-grass { background: var(--grass); }
+  .btn-danger { background: var(--card-red); }
+  .btn-block { width: 100%; }
+
+  /* Súmula */
+  .goal-row { display: flex; gap: 10px; margin-bottom: 10px; }
+  .goal-btn {
+    flex: 1;
+    height: 64px;
+    border-radius: 16px;
+    font-weight: 800;
+    font-size: 15px;
+    border: 2px solid;
+    color: #fff;
+    cursor: pointer;
+  }
+  .goal-btn.boca { background: var(--boca-blue); border-color: var(--boca-yellow); }
+  .goal-btn.river { background: var(--river-red); border-color: #fff; }
+
+  .card-row { display: flex; gap: 10px; margin-bottom: 16px; }
+  .card-btn {
+    flex: 1;
+    min-height: 48px;
+    border-radius: 12px;
+    background: var(--card);
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .card-btn.yellow { border: 1px solid var(--card-yellow); color: var(--card-yellow); }
+  .card-btn.red { border: 1px solid var(--card-red); color: var(--card-red); }
+
+  .timeline-item { padding: 6px 0; font-size: 14px; border-bottom: 1px solid var(--border); }
+
+  .flash-overlay {
+    position: fixed; inset: 0; pointer-events: none; z-index: 50;
+    opacity: 0; transition: opacity .1s ease;
+  }
+  .flash-overlay.show { opacity: .55; transition: opacity 0s; }
+
+  /* Presença */
+  .player-row {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 10px 12px;
+    margin-bottom: 8px;
+  }
+  .player-row.out { border-color: var(--card-red); opacity: .6; }
+  .player-row.out.has-guest { opacity: 1; }
+  .player-row-top { display: flex; justify-content: space-between; align-items: center; }
+  .player-name { font-weight: 600; font-size: 15px; }
+  .att-btn {
+    min-width: 44px; min-height: 44px;
+    border-radius: 10px; border: none;
+    background: var(--card-alt);
+    color: var(--text-muted);
+    font-size: 16px;
+    margin-left: 6px;
+    cursor: pointer;
+  }
+  .att-btn.active-go { background: var(--grass); color: #fff; }
+  .att-btn.active-out { background: var(--card-red); color: #fff; }
+  .guest-btn {
+    margin-top: 8px; width: 100%; min-height: 40px;
+    border-radius: 10px; border: none;
+    background: var(--boca-yellow); color: #111;
+    font-weight: 700; cursor: pointer;
+  }
+  .guest-tag {
+    margin-top: 8px; padding: 6px 10px; border-radius: 10px;
+    background: var(--card-alt); font-size: 12px;
+  }
+
+  /* Leaderboard */
+  .lb-row {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 10px 4px; border-bottom: 1px solid var(--border);
+  }
+  .lb-rank { width: 26px; font-weight: 800; color: var(--text-muted); }
+  .lb-name { flex: 1; font-weight: 600; }
+  .lb-value { font-weight: 800; }
+
+  /* Bottom nav */
+  nav.bottom-nav {
+    position: fixed; bottom: 0; left: 0; right: 0;
+    display: flex;
+    background: var(--card);
+    border-top: 1px solid var(--border);
+    padding: 6px 6px calc(6px + env(safe-area-inset-bottom));
+    z-index: 10;
+  }
+  nav.bottom-nav button {
+    flex: 1;
+    background: none; border: none;
+    color: var(--text-muted);
+    font-size: 10px;
+    padding: 8px 2px;
+    min-height: 48px;
+    cursor: pointer;
+    border-radius: 10px;
+  }
+  nav.bottom-nav button .icon { display: block; font-size: 18px; margin-bottom: 2px; }
+  nav.bottom-nav button.active { color: var(--text); background: var(--card-alt); }
+
+  /* Modal */
+  .modal-backdrop {
+    position: fixed; inset: 0; background: rgba(0,0,0,.6);
+    display: flex; align-items: flex-end; justify-content: center;
+    z-index: 100;
+  }
+  .modal-sheet {
+    width: 100%; max-width: 480px;
+    background: var(--card);
+    border-radius: 24px 24px 0 0;
+    padding: 20px;
+    max-height: 75vh;
+    overflow-y: auto;
+  }
+  .modal-sheet h3 { margin: 0 0 12px; font-size: 18px; }
+  .modal-option {
+    display: flex; justify-content: space-between; align-items: center;
+    min-height: 48px;
+    background: var(--card-alt);
+    border-radius: 12px;
+    padding: 0 12px;
+    margin-bottom: 6px;
+    cursor: pointer;
+  }
+  .modal-option .tag { color: var(--text-muted); font-size: 11px; }
+  .modal-input {
+    width: 100%; min-height: 44px;
+    background: var(--card-alt); border: none; border-radius: 12px;
+    color: var(--text); padding: 0 12px; margin-bottom: 10px; font-size: 14px;
+  }
+  .modal-actions { display: flex; gap: 10px; margin-top: 8px; }
+
+  .empty-state { color: var(--text-muted); font-size: 14px; text-align: center; padding: 24px 0; }
+  .spinner { text-align: center; padding: 40px 0; color: var(--text-muted); }
+</style>
+</head>
+<body>
+
+<div id="flash-boca" class="flash-overlay" style="background: var(--boca-yellow);"></div>
+<div id="flash-river" class="flash-overlay" style="background: var(--river-red);"></div>
+
+<header class="topbar">
+  <div style="display:flex; justify-content:space-between; align-items:flex-start;">
+    <div>
+      <div class="eyebrow" style="display:flex; align-items:center; gap:6px;">
+        <img src="icon-192.png" alt="" style="width:16px; height:16px; border-radius:3px;">
+        EL CLÁSICO 2026
+      </div>
+      <h1 id="page-title">Dashboard</h1>
+    </div>
+    <div id="whoami-badge" style="text-align:right; font-size:11px; color:var(--text-muted); padding-top:4px; cursor:pointer;" onclick="openIdentityPicker()"></div>
+  </div>
+</header>
+
+<main>
+  <!-- TAB: DASHBOARD -->
+  <section id="tab-dashboard" class="tab active">
+    <div id="dashboard-content"><div class="spinner">Carregando...</div></div>
+  </section>
+
+  <!-- TAB: SÚMULA -->
+  <section id="tab-sumula" class="tab">
+    <div id="sumula-content"><div class="spinner">Carregando...</div></div>
+  </section>
+
+  <!-- TAB: LEADERBOARD -->
+  <section id="tab-leaderboard" class="tab">
+    <div id="leaderboard-content"><div class="spinner">Carregando...</div></div>
+  </section>
+
+  <!-- TAB: PRESENÇA -->
+  <section id="tab-presenca" class="tab">
+    <div id="presenca-content"><div class="spinner">Carregando...</div></div>
+  </section>
+
+  <!-- TAB: ELENCO (admin) -->
+  <section id="tab-elenco" class="tab">
+    <div id="elenco-content"><div class="spinner">Carregando...</div></div>
+  </section>
+</main>
+
+<nav class="bottom-nav">
+  <button data-tab="dashboard" class="active"><span class="icon">🏆</span>Placar</button>
+  <button data-tab="sumula"><span class="icon">⚽</span>Súmula</button>
+  <button data-tab="leaderboard"><span class="icon">📊</span>Ranking</button>
+  <button data-tab="presenca"><span class="icon">✅</span>Presença</button>
+  <button data-tab="elenco"><span class="icon">👥</span>Elenco</button>
+</nav>
+
+<div id="modal-root"></div>
+
+<script src="https://unpkg.com/@supabase/supabase-js@2"></script>
+<script>
+// ============================================================
+// CONFIGURAÇÃO SUPABASE
+// Pegue em: Supabase → Classico de Domingo → Project Settings → API
+// A "anon public" key é segura para expor no front-end (é protegida pelas
+// policies de RLS que já criamos no schema.sql) — pode commitar sem medo.
+// ============================================================
+const SUPABASE_URL = 'https://mwgjhgnmyytvixwvmyos.supabase.co';
+const SUPABASE_ANON_KEY = 'sb_publishable_WvXu_JbDy4Sb9Kxd03leCg_Uc7NPhd6';
+
+// Verificação defensiva: se o <script> do CDN não carregou (rede bloqueada,
+// firewall corporativo, preview sandboxed sem internet, etc.), mostra um
+// aviso claro na tela em vez de um erro mudo só no console.
+if (typeof supabase === 'undefined') {
+  document.body.innerHTML = `
+    <div style="padding:24px; color:#F5F5F5; background:#0B0E14; min-height:100vh; font-family:sans-serif;">
+      <h2 style="color:#DC2626;">Não consegui carregar a biblioteca do Supabase</h2>
+      <p>O script <code>https://unpkg.com/@supabase/supabase-js@2</code> não carregou.
+      Isso geralmente acontece quando:</p>
+      <ul>
+        <li>Você está testando dentro de um preview/sandbox sem acesso real à internet (abra o arquivo direto no Chrome/Edge para testar de verdade).</li>
+        <li>A rede/firewall onde você está bloqueou o domínio <code>unpkg.com</code>.</li>
+      </ul>
+      <p>Se o problema persistir num navegador normal, troque a linha do &lt;script&gt; no topo do HTML
+      de <code>unpkg.com</code> para <code>cdn.jsdelivr.net/npm/@supabase/supabase-js@2</code> (CDN alternativo).</p>
+    </div>
+  `;
+  throw new Error('supabase-js não carregado — veja o aviso na tela.');
+}
+
+const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+// ============================================================
+// ESTADO GLOBAL
+// ============================================================
+const State = {
+  players: [],
+  matches: [],
+  nextMatch: null,
+  currentHalf: 1,
+  timeline: [],
+  realtimeChannel: null,
+  myPlayerId: localStorage.getItem('clasico_my_player_id') || null,
+  isAdmin: sessionStorage.getItem('clasico_is_admin') === 'true',
+};
+
+const ADMIN_PIN = '2026'; // troque por um número só seu — protege a aba Elenco
+
+const TEAM_LABEL = { Boca: 'BOCA JUNIORS', River: 'RIVER PLATE' };
+
+// ============================================================
+// HELPERS
+// ============================================================
+function el(html) {
+  const div = document.createElement('div');
+  div.innerHTML = html.trim();
+  return div.firstElementChild;
+}
+
+function flash(team) {
+  const node = document.getElementById(team === 'Boca' ? 'flash-boca' : 'flash-river');
+  node.classList.add('show');
+  requestAnimationFrame(() => {
+    node.style.transition = 'opacity .6s ease';
+    node.style.opacity = '0';
+    setTimeout(() => { node.classList.remove('show'); node.style.transition = ''; }, 650);
+  });
+}
+
+function closeModal() {
+  document.getElementById('modal-root').innerHTML = '';
+}
+
+// ============================================================
+// IDENTIDADE — "Quem é você?"
+// Sem login de verdade: cada celular guarda localmente qual jogador é.
+// Isso deixa cada mensalista marcar a PRÓPRIA presença sem confusão.
+// ============================================================
+function updateWhoamiBadge() {
+  const badge = document.getElementById('whoami-badge');
+  const me = State.players.find(p => p.id === State.myPlayerId);
+  badge.innerHTML = me
+    ? `👤 ${me.name}<br><span style="text-decoration:underline;">trocar</span>`
+    : `👤 <span style="text-decoration:underline;">quem é você?</span>`;
+}
+
+function openIdentityPicker() {
+  const roster = [...State.players]
+    .filter(p => p.status === 'mensalista' && p.active)
+    .sort((a, b) => a.name.localeCompare(b.name));
+
+  openModal(`
+    <div class="modal-backdrop" onclick="if(event.target===this) closeModal()">
+      <div class="modal-sheet">
+        <h3>Quem é você?</h3>
+        <div class="label" style="margin-bottom:8px;">Isso fica salvo só nesse celular, pra facilitar marcar sua presença.</div>
+        ${roster.map(p => `
+          <div class="modal-option" onclick="setMyIdentity('${p.id}')">
+            <span>${p.name}</span>
+            <span class="tag">${p.default_team}</span>
+          </div>
+        `).join('')}
+        <button class="btn btn-danger btn-block" style="margin-top:10px;" onclick="closeModal()">Fechar</button>
+      </div>
+    </div>
+  `);
+}
+
+function setMyIdentity(playerId) {
+  State.myPlayerId = playerId;
+  localStorage.setItem('clasico_my_player_id', playerId);
+  updateWhoamiBadge();
+  closeModal();
+  // Se a pessoa estiver na aba de presença, atualiza pra já mostrar o card pessoal dela.
+  if (document.getElementById('tab-presenca').classList.contains('active')) renderPresenca();
+}
+
+function openModal(html) {
+  document.getElementById('modal-root').innerHTML = '';
+  document.getElementById('modal-root').appendChild(el(html));
+}
+
+function formatDateLong(iso) {
+  const d = new Date(iso + 'T09:00:00');
+  return d.toLocaleDateString('pt-BR', { weekday: 'long', day: '2-digit', month: '2-digit' });
+}
+
+// ============================================================
+// DATA LAYER (Supabase)
+// ============================================================
+async function fetchPlayers() {
+  const { data, error } = await sb.from('players').select('*').order('name');
+  if (error) throw error;
+  return data;
+}
+
+async function fetchSeasonMatches() {
+  const { data: matches, error } = await sb.from('matches').select('*').order('date');
+  if (error) throw error;
+  const ids = matches.map(m => m.id);
+  const [{ data: goals }, { data: cards }] = await Promise.all([
+    sb.from('goals').select('*').in('match_id', ids),
+    sb.from('cards').select('*').in('match_id', ids),
+  ]);
+  return matches.map(m => ({
+    ...m,
+    goals: goals.filter(g => g.match_id === m.id),
+    cards: cards.filter(c => c.match_id === m.id),
+  }));
+}
+
+async function fetchNextMatch() {
+  const { data, error } = await sb.from('matches').select('*')
+    .eq('status', 'agendado').order('date').limit(1).maybeSingle();
+  if (error) throw error;
+  return data;
+}
+
+async function registerGoal({ matchId, playerId, team, minute, half, assistPlayerId }) {
+  const { error: e1 } = await sb.from('goals').insert({
+    match_id: matchId, player_id: playerId, team, minute, half,
+    assist_player_id: assistPlayerId || null,
+  });
+  if (e1) throw e1;
+  const column = team === 'Boca' ? 'score_boca' : 'score_river';
+  const { error: e2 } = await sb.rpc('increment_score', { match_id_input: matchId, column_name: column });
+  if (e2) throw e2;
+}
+
+async function registerCard({ matchId, playerId, team, type, minute, half }) {
+  const { error } = await sb.from('cards').insert({ match_id: matchId, player_id: playerId, team, type, minute, half });
+  if (error) throw error;
+}
+
+async function setLineupEntry({ matchId, playerId, team, isGuest, replacingPlayerId }) {
+  const { error } = await sb.from('match_lineup').upsert({
+    match_id: matchId, player_id: playerId, team,
+    is_guest: isGuest, replacing_player_id: replacingPlayerId || null,
+  }, { onConflict: 'match_id,player_id' });
+  if (error) throw error;
+}
+
+async function fetchMatchLineup(matchId) {
+  const { data, error } = await sb.from('match_lineup').select('*').eq('match_id', matchId);
+  if (error) throw error;
+  return data;
+}
+
+async function deleteLineupEntry(matchId, playerId) {
+  const { error } = await sb.from('match_lineup').delete().eq('match_id', matchId).eq('player_id', playerId);
+  if (error) throw error;
+}
+
+async function createGuestPlayer(name) {
+  const { data, error } = await sb.from('players')
+    .insert({ name, status: 'convidado', default_team: null, active: true })
+    .select().single();
+  if (error) throw error;
+  return data;
+}
+
+async function createMensalista({ name, team, position }) {
+  const { data, error } = await sb.from('players')
+    .insert({ name, status: 'mensalista', default_team: team, position: position || null, active: true })
+    .select().single();
+  if (error) throw error;
+  return data;
+}
+
+async function updatePlayerActive(playerId, active) {
+  const { error } = await sb.from('players').update({ active }).eq('id', playerId);
+  if (error) throw error;
+}
+
+async function updatePlayerTeam(playerId, team) {
+  const { error } = await sb.from('players').update({ default_team: team }).eq('id', playerId);
+  if (error) throw error;
+}
+
+function subscribeToMatchLive(matchId, onChange) {
+  const channel = sb.channel('match-' + matchId)
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'matches', filter: `id=eq.${matchId}` },
+      payload => onChange({ table: 'matches', row: payload.new }))
+    .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'goals', filter: `match_id=eq.${matchId}` },
+      payload => onChange({ table: 'goals', row: payload.new }))
+    .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'cards', filter: `match_id=eq.${matchId}` },
+      payload => onChange({ table: 'cards', row: payload.new }))
+    .subscribe();
+  return channel;
+}
+
+// ============================================================
+// TAB: DASHBOARD
+// ============================================================
+function computeSeasonStats(matches, players) {
+  const teamStats = {
+    Boca: { wins: 0, draws: 0, losses: 0, goalsFor: 0, goalsAgainst: 0 },
+    River: { wins: 0, draws: 0, losses: 0, goalsFor: 0, goalsAgainst: 0 },
+  };
+  const playerGoals = {};
+  const form = [];
+
+  matches.filter(m => m.status === 'encerrado').forEach(m => {
+    teamStats.Boca.goalsFor += m.score_boca;
+    teamStats.Boca.goalsAgainst += m.score_river;
+    teamStats.River.goalsFor += m.score_river;
+    teamStats.River.goalsAgainst += m.score_boca;
+
+    if (m.score_boca > m.score_river) { teamStats.Boca.wins++; teamStats.River.losses++; form.push('Boca'); }
+    else if (m.score_river > m.score_boca) { teamStats.River.wins++; teamStats.Boca.losses++; form.push('River'); }
+    else { teamStats.Boca.draws++; teamStats.River.draws++; form.push('Empate'); }
+
+    m.goals.forEach(g => { playerGoals[g.player_id] = (playerGoals[g.player_id] || 0) + 1; });
+  });
+
+  const topScorerId = Object.entries(playerGoals).sort((a, b) => b[1] - a[1])[0]?.[0];
+  const topScorer = players.find(p => p.id === topScorerId);
+  return { teamStats, form, topScorer, topScorerGoals: topScorerId ? playerGoals[topScorerId] : 0 };
+}
+
+async function renderDashboard() {
+  const container = document.getElementById('dashboard-content');
+  try {
+    const [matches, players, nextMatch] = await Promise.all([
+      fetchSeasonMatches(), fetchPlayers(), fetchNextMatch(),
+    ]);
+    State.matches = matches; State.players = players; State.nextMatch = nextMatch;
+    updateWhoamiBadge();
+
+    const { teamStats, form, topScorer, topScorerGoals } = computeSeasonStats(matches, players);
+    const saldoBoca = teamStats.Boca.goalsFor - teamStats.Boca.goalsAgainst;
+    const saldoRiver = teamStats.River.goalsFor - teamStats.River.goalsAgainst;
+    const dotColor = r => r === 'Boca' ? 'var(--boca-yellow)' : r === 'River' ? 'var(--river-red)' : 'var(--text-muted)';
+    const last5 = form.slice(-5);
+
+    container.innerHTML = `
+      <div class="scoreboard">
+        <div class="half boca">
+          <div class="team-name">BOCA JUNIORS</div>
+          <div class="score">${teamStats.Boca.wins}</div>
+          <div class="sub">vitórias · saldo ${saldoBoca >= 0 ? '+' : ''}${saldoBoca}</div>
+        </div>
+        <div class="half river">
+          <div class="team-name">RIVER PLATE</div>
+          <div class="score">${teamStats.River.wins}</div>
+          <div class="sub">vitórias · saldo ${saldoRiver >= 0 ? '+' : ''}${saldoRiver}</div>
+        </div>
+        <div class="vs">VS</div>
+      </div>
+
+      <div class="card">
+        <div class="label">PRÓXIMO JOGO</div>
+        ${nextMatch
+          ? `<div style="font-size:20px; font-weight:700; margin-bottom:12px;">${formatDateLong(nextMatch.date)} · 09h</div>
+             <button class="btn btn-grass btn-block" onclick="goToTab('presenca')">Ver Escalação →</button>`
+          : `<div class="empty-state">Nenhum jogo agendado ainda.</div>`}
+      </div>
+
+      <div class="card">
+        <div class="label">ARTILHEIRO DO ANO</div>
+        <div style="font-size:18px; font-weight:700; margin-bottom:10px;">
+          ${topScorer ? `${topScorer.name} · ${topScorerGoals} gols` : 'Ainda sem gols registrados'}
+        </div>
+        <div class="label">ÚLTIMOS RESULTADOS</div>
+        <div style="display:flex; gap:8px; margin-top:6px;">
+          ${last5.map(r => `<div style="width:22px;height:22px;border-radius:50%;background:${dotColor(r)};"></div>`).join('')}
+        </div>
+      </div>
+    `;
+  } catch (err) {
+    container.innerHTML = `<div class="empty-state">Erro ao carregar: ${err.message}</div>`;
+    console.error(err);
+  }
+}
+
+// ============================================================
+// TAB: SÚMULA
+// ============================================================
+function rosterFor(team) {
+  return State.players.filter(p => p.active && (p.default_team === team || p.default_team === null));
+}
+
+function renderTimelineHTML() {
+  if (State.timeline.length === 0) return `<div class="empty-state">Nenhum evento ainda.</div>`;
+  return State.timeline.map(item => {
+    const player = State.players.find(p => p.id === item.player_id);
+    if (item.kind === 'goal') {
+      const assist = item.assist_player_id ? State.players.find(p => p.id === item.assist_player_id) : null;
+      return `<div class="timeline-item">⚽ ${item.minute}' ${player?.name || '?'} (${item.team})${assist ? ' — assist. ' + assist.name : ''}</div>`;
+    }
+    return `<div class="timeline-item">${item.type === 'amarelo' ? '🟨' : '🟥'} ${item.minute}' ${player?.name || '?'} (${item.team})</div>`;
+  }).join('');
+}
+
+async function renderSumula() {
+  const container = document.getElementById('sumula-content');
+  if (!State.nextMatch) {
+    container.innerHTML = `<div class="empty-state">Nenhuma partida agendada para lançar súmula.</div>`;
+    return;
+  }
+  const m = State.nextMatch;
+
+  container.innerHTML = `
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+      <div style="color:var(--text-muted); font-weight:700; letter-spacing:1px;">${State.currentHalf}º TEMPO</div>
+      <button class="btn" style="background:none; color:var(--grass); font-weight:700;" onclick="toggleHalf()">
+        ${State.currentHalf === 1 ? 'Ir para o 2º tempo →' : '← Voltar ao 1º tempo'}
+      </button>
+    </div>
+
+    <div class="scoreboard">
+      <div class="half boca">
+        <div class="team-name">BOCA</div>
+        <div class="score" id="live-score-boca">${m.score_boca}</div>
+      </div>
+      <div class="half river">
+        <div class="team-name">RIVER</div>
+        <div class="score" id="live-score-river">${m.score_river}</div>
+      </div>
+    </div>
+
+    <div class="goal-row">
+      <button class="goal-btn boca" onclick="openGoalFlow('Boca')">⚽ GOL BOCA</button>
+      <button class="goal-btn river" onclick="openGoalFlow('River')">⚽ GOL RIVER</button>
+    </div>
+    <div class="card-row">
+      <button class="card-btn yellow" onclick="openCardTeamFlow('Boca')">🟨🟥 Cartão Boca</button>
+      <button class="card-btn red" onclick="openCardTeamFlow('River')">🟨🟥 Cartão River</button>
+    </div>
+
+    <div class="label">LINHA DO TEMPO</div>
+    <div id="timeline-list">${renderTimelineHTML()}</div>
+  `;
+
+  // Realtime: se outro celular lançar gol/cartão nessa mesma partida, atualiza aqui também.
+  if (State.realtimeChannel) sb.removeChannel(State.realtimeChannel);
+  State.realtimeChannel = subscribeToMatchLive(m.id, ({ table, row }) => {
+    if (table === 'matches') {
+      document.getElementById('live-score-boca').textContent = row.score_boca;
+      document.getElementById('live-score-river').textContent = row.score_river;
+    }
+  });
+}
+
+function toggleHalf() {
+  State.currentHalf = State.currentHalf === 1 ? 2 : 1;
+  renderSumula();
+}
+
+function openGoalFlow(team) {
+  const roster = rosterFor(team);
+  openModal(`
+    <div class="modal-backdrop" onclick="if(event.target===this) closeModal()">
+      <div class="modal-sheet">
+        <h3>Quem marcou o gol?</h3>
+        ${roster.map(p => `
+          <div class="modal-option" onclick="onScorerPicked('${team}','${p.id}')">
+            <span>${p.name}</span>
+            ${p.status === 'convidado' ? '<span class="tag">convidado</span>' : ''}
+          </div>
+        `).join('')}
+        <button class="btn btn-danger btn-block" style="margin-top:10px;" onclick="closeModal()">Cancelar</button>
+      </div>
+    </div>
+  `);
+}
+
+function onScorerPicked(team, scorerId) {
+  const roster = rosterFor(team).filter(p => p.id !== scorerId);
+  openModal(`
+    <div class="modal-backdrop" onclick="if(event.target===this) closeModal()">
+      <div class="modal-sheet">
+        <h3>Quem deu a assistência?</h3>
+        ${roster.map(p => `<div class="modal-option" onclick="onAssistPicked('${team}','${scorerId}','${p.id}')"><span>${p.name}</span></div>`).join('')}
+        <div class="modal-actions">
+          <button class="btn btn-block" style="background:var(--card-alt);" onclick="onAssistPicked('${team}','${scorerId}','')">Sem assistência</button>
+          <button class="btn btn-danger btn-block" onclick="closeModal()">Cancelar</button>
+        </div>
+      </div>
+    </div>
+  `);
+}
+
+async function onAssistPicked(team, scorerId, assistId) {
+  closeModal();
+  const minute = Math.floor(Math.random() * 45); // MVP: sem cronômetro real ainda
+  const half = State.currentHalf;
+  const m = State.nextMatch;
+
+  // Atualização otimista
+  State.timeline.unshift({ kind: 'goal', player_id: scorerId, team, minute, half, assist_player_id: assistId || null });
+  if (team === 'Boca') { m.score_boca++; document.getElementById('live-score-boca').textContent = m.score_boca; }
+  else { m.score_river++; document.getElementById('live-score-river').textContent = m.score_river; }
+  document.getElementById('timeline-list').innerHTML = renderTimelineHTML();
+  flash(team);
+
+  try {
+    await registerGoal({ matchId: m.id, playerId: scorerId, team, minute, half, assistPlayerId: assistId || null });
+  } catch (err) {
+    console.error('Erro ao salvar gol:', err);
+    alert('Não deu pra salvar o gol no Supabase (sem internet?). Ele fica só nesse celular por enquanto.');
+  }
+}
+
+function openCardTeamFlow(team) {
+  openModal(`
+    <div class="modal-backdrop" onclick="if(event.target===this) closeModal()">
+      <div class="modal-sheet">
+        <h3>Cartão para ${TEAM_LABEL[team]} — qual cor?</h3>
+        <div class="modal-option" onclick="openCardFlow('${team}','amarelo')">
+          <span>🟨 Amarelo</span>
+        </div>
+        <div class="modal-option" onclick="openCardFlow('${team}','vermelho')">
+          <span>🟥 Vermelho</span>
+        </div>
+        <button class="btn btn-danger btn-block" style="margin-top:10px;" onclick="closeModal()">Cancelar</button>
+      </div>
+    </div>
+  `);
+}
+
+function openCardFlow(team, type) {
+  const roster = rosterFor(team);
+  openModal(`
+    <div class="modal-backdrop" onclick="if(event.target===this) closeModal()">
+      <div class="modal-sheet">
+        <h3>Quem recebeu o cartão ${type}?</h3>
+        ${roster.map(p => `<div class="modal-option" onclick="onCardTargetPicked('${team}','${type}','${p.id}')"><span>${p.name}</span></div>`).join('')}
+        <button class="btn btn-danger btn-block" style="margin-top:10px;" onclick="closeModal()">Cancelar</button>
+      </div>
+    </div>
+  `);
+}
+
+async function onCardTargetPicked(team, type, playerId) {
+  closeModal();
+  const minute = Math.floor(Math.random() * 45);
+  const half = State.currentHalf;
+  const m = State.nextMatch;
+
+  State.timeline.unshift({ kind: 'card', player_id: playerId, team, type, minute, half });
+  document.getElementById('timeline-list').innerHTML = renderTimelineHTML();
+
+  try {
+    await registerCard({ matchId: m.id, playerId, team, type, minute, half });
+  } catch (err) {
+    console.error('Erro ao salvar cartão:', err);
+    alert('Não deu pra salvar o cartão no Supabase (sem internet?). Ele fica só nesse celular por enquanto.');
+  }
+}
+
+// ============================================================
+// TAB: PRESENÇA
+// ============================================================
+const attendanceState = {}; // playerId -> { status: 'vou'|'nao_vou'|'indefinido', guestId, guestName }
+
+function initAttendanceState() {
+  State.players.filter(p => p.status === 'mensalista' && p.active).forEach(p => {
+    if (!attendanceState[p.id]) attendanceState[p.id] = { status: 'indefinido' };
+  });
+}
+
+function renderTeamAttendanceHTML(team) {
+  const roster = State.players.filter(p => p.default_team === team && p.status === 'mensalista' && p.active);
+  const confirmed = roster.filter(p => {
+    const s = attendanceState[p.id];
+    return s.status === 'vou' || (s.status === 'nao_vou' && (s.guestId || s.guestName));
+  }).length;
+
+  const rows = roster.map(p => {
+    const s = attendanceState[p.id];
+    const isOut = s.status === 'nao_vou';
+    const hasGuest = !!(s.guestId || s.guestName);
+    const guestLabel = s.guestId ? (State.players.find(g => g.id === s.guestId)?.name) : s.guestName;
+
+    return `
+      <div class="player-row ${isOut ? 'out' : ''} ${hasGuest ? 'has-guest' : ''}">
+        <div class="player-row-top">
+          <span class="player-name">${p.name}</span>
+          <div>
+            <button class="att-btn ${s.status === 'vou' ? 'active-go' : ''}" onclick="setAttendance('${p.id}','vou')">✅</button>
+            <button class="att-btn ${s.status === 'nao_vou' ? 'active-out' : ''}" onclick="setAttendance('${p.id}','nao_vou')">❌</button>
+          </div>
+        </div>
+        ${isOut && !hasGuest ? `<button class="guest-btn" onclick="openGuestModal('${p.id}')">+ Adicionar Convidado</button>` : ''}
+        ${isOut && hasGuest ? `<div class="guest-tag">🔁 Entra: <strong>${guestLabel}</strong></div>` : ''}
+      </div>
+    `;
+  }).join('');
+
+  return `
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+      <div style="color:${team === 'Boca' ? 'var(--boca-yellow)' : 'var(--river-red)'}; font-weight:800; letter-spacing:1px; font-size:15px;">
+        ${TEAM_LABEL[team]}
+      </div>
+      <div style="color:var(--text-muted); font-size:13px;">${confirmed}/10 escalados</div>
+    </div>
+    ${rows}
+  `;
+}
+
+function renderMyAttendanceCardHTML() {
+  const me = State.players.find(p => p.id === State.myPlayerId);
+  if (!me) {
+    return `
+      <div class="card" style="border-color: var(--boca-yellow);">
+        <div style="font-weight:700; margin-bottom:8px;">Ainda não sabemos quem você é neste celular.</div>
+        <button class="btn btn-grass btn-block" onclick="openIdentityPicker()">👤 Dizer quem eu sou</button>
+      </div>
+    `;
+  }
+
+  const s = attendanceState[me.id] || { status: 'indefinido' };
+  const teamColor = me.default_team === 'Boca' ? 'var(--boca-yellow)' : 'var(--river-red)';
+
+  return `
+    <div class="card" style="border-color:${teamColor};">
+      <div class="label">SUA PRESENÇA · DOMINGO</div>
+      <div style="font-size:18px; font-weight:700; margin-bottom:12px;">${me.name} (${TEAM_LABEL[me.default_team]})</div>
+      <div style="display:flex; gap:10px;">
+        <button class="btn btn-block" style="background:${s.status === 'vou' ? 'var(--grass)' : 'var(--card-alt)'};" onclick="setAttendance('${me.id}','vou')">✅ Vou jogar</button>
+        <button class="btn btn-block" style="background:${s.status === 'nao_vou' ? 'var(--card-red)' : 'var(--card-alt)'};" onclick="setAttendance('${me.id}','nao_vou')">❌ Não vou</button>
+      </div>
+      ${s.status === 'nao_vou' && !(s.guestId || s.guestName) ? `<button class="guest-btn" onclick="openGuestModal('${me.id}')">+ Adicionar Convidado no meu lugar</button>` : ''}
+      ${s.status === 'nao_vou' && (s.guestId || s.guestName) ? `<div class="guest-tag">🔁 Entra: <strong>${s.guestId ? State.players.find(g => g.id === s.guestId)?.name : s.guestName}</strong></div>` : ''}
+    </div>
+  `;
+}
+
+function renderPresenca() {
+  const container = document.getElementById('presenca-content');
+  container.innerHTML = `<div class="spinner">Carregando presença...</div>`;
+  loadAttendanceFromBackend().then(() => {
+    container.innerHTML = `
+      ${renderMyAttendanceCardHTML()}
+      <div class="label" style="margin: 4px 0 10px;">ESCALAÇÃO COMPLETA</div>
+      <div style="margin-bottom:20px;">${renderTeamAttendanceHTML('Boca')}</div>
+      <div>${renderTeamAttendanceHTML('River')}</div>
+    `;
+  }).catch(err => {
+    console.error('Erro ao carregar presença:', err);
+    container.innerHTML = `<div class="empty-state">Erro ao carregar presença: ${err.message}</div>`;
+  });
+}
+
+async function loadAttendanceFromBackend() {
+  initAttendanceState();
+  if (!State.nextMatch) return;
+  const rows = await fetchMatchLineup(State.nextMatch.id);
+  rows.forEach(row => {
+    if (!row.is_guest) {
+      attendanceState[row.player_id] = { status: 'vou' };
+    } else if (row.replacing_player_id) {
+      attendanceState[row.replacing_player_id] = { status: 'nao_vou', guestId: row.player_id };
+    }
+  });
+}
+
+async function setAttendance(playerId, status) {
+  attendanceState[playerId] = { status };
+  renderPresencaInPlace();
+
+  if (!State.nextMatch) return;
+  const player = State.players.find(p => p.id === playerId);
+
+  try {
+    if (status === 'vou') {
+      await setLineupEntry({ matchId: State.nextMatch.id, playerId, team: player.default_team, isGuest: false });
+    } else {
+      // Marcou "não vou": remove a entrada de titular (se existia); o convidado
+      // (se houver) é adicionado depois, separadamente, via openGuestModal.
+      await deleteLineupEntry(State.nextMatch.id, playerId);
+    }
+  } catch (err) {
+    console.error('Erro ao salvar presença:', err);
+    alert('Não deu pra salvar sua presença agora (sem internet?). Tenta de novo em instantes.');
+  }
+}
+
+// Re-renderiza a tela de presença sem precisar buscar tudo de novo no Supabase
+// (usado depois de uma ação local, pra ficar instantâneo).
+function renderPresencaInPlace() {
+  const container = document.getElementById('presenca-content');
+  container.innerHTML = `
+    ${renderMyAttendanceCardHTML()}
+    <div class="label" style="margin: 4px 0 10px;">ESCALAÇÃO COMPLETA</div>
+    <div style="margin-bottom:20px;">${renderTeamAttendanceHTML('Boca')}</div>
+    <div>${renderTeamAttendanceHTML('River')}</div>
+  `;
+}
+
+function openGuestModal(playerId) {
+  const guests = State.players.filter(p => p.status === 'convidado');
+  openModal(`
+    <div class="modal-backdrop" onclick="if(event.target===this) closeModal()">
+      <div class="modal-sheet">
+        <h3>Adicionar convidado</h3>
+        <div class="label">CONVIDADOS RECORRENTES</div>
+        ${guests.map(g => `<div class="modal-option" onclick="confirmGuest('${playerId}','${g.id}', null)"><span>${g.name}</span></div>`).join('')}
+        <div class="label" style="margin-top:12px;">OU CADASTRAR NOVO</div>
+        <input class="modal-input" id="new-guest-name" placeholder="Nome do convidado">
+        <div class="modal-actions">
+          <button class="btn btn-danger btn-block" onclick="closeModal()">Cancelar</button>
+          <button class="btn btn-grass btn-block" onclick="confirmNewGuest('${playerId}')">Confirmar</button>
+        </div>
+      </div>
+    </div>
+  `);
+}
+
+async function confirmGuest(playerId, guestId, guestName) {
+  attendanceState[playerId].guestId = guestId || null;
+  attendanceState[playerId].guestName = guestName || null;
+  closeModal();
+  renderPresencaInPlace();
+
+  if (State.nextMatch) {
+    const team = State.players.find(p => p.id === playerId).default_team;
+    try {
+      await setLineupEntry({ matchId: State.nextMatch.id, playerId: guestId || playerId, team, isGuest: true, replacingPlayerId: playerId });
+    } catch (err) { console.error('Erro ao salvar escalação:', err); }
+  }
+}
+
+async function confirmNewGuest(playerId) {
+  const name = document.getElementById('new-guest-name').value.trim();
+  if (!name) return;
+  try {
+    const newGuest = await createGuestPlayer(name);
+    State.players.push(newGuest);
+    await confirmGuest(playerId, newGuest.id, null);
+  } catch (err) {
+    console.error('Erro ao cadastrar convidado:', err);
+    alert('Não deu pra cadastrar o convidado agora.');
+  }
+}
+
+// ============================================================
+// TAB: LEADERBOARD
+// ============================================================
+function renderLeaderboard() {
+  const container = document.getElementById('leaderboard-content');
+  const goalsByPlayer = {};
+  const assistsByPlayer = {};
+
+  State.matches.forEach(m => {
+    (m.goals || []).forEach(g => {
+      goalsByPlayer[g.player_id] = (goalsByPlayer[g.player_id] || 0) + 1;
+      if (g.assist_player_id) assistsByPlayer[g.assist_player_id] = (assistsByPlayer[g.assist_player_id] || 0) + 1;
+    });
+  });
+
+  const topScorers = Object.entries(goalsByPlayer).sort((a, b) => b[1] - a[1]).slice(0, 10);
+  const topAssists = Object.entries(assistsByPlayer).sort((a, b) => b[1] - a[1]).slice(0, 10);
+  const medal = i => ['🥇', '🥈', '🥉'][i] || (i + 1);
+
+  const rowsHTML = (list) => list.length
+    ? list.map(([playerId, value], i) => {
+        const player = State.players.find(p => p.id === playerId);
+        return `<div class="lb-row"><span class="lb-rank">${medal(i)}</span><span class="lb-name">${player?.name || '?'}</span><span class="lb-value">${value}</span></div>`;
+      }).join('')
+    : `<div class="empty-state">Ainda sem dados.</div>`;
+
+  container.innerHTML = `
+    <div class="card">
+      <div class="label">ARTILHARIA</div>
+      ${rowsHTML(topScorers)}
+    </div>
+    <div class="card">
+      <div class="label">ASSISTÊNCIAS</div>
+      ${rowsHTML(topAssists)}
+    </div>
+  `;
+}
+
+// ============================================================
+// TAB: ELENCO (gestão de mensalistas — protegida por PIN)
+// ============================================================
+function renderElenco() {
+  const container = document.getElementById('elenco-content');
+
+  if (!State.isAdmin) {
+    container.innerHTML = `
+      <div class="card">
+        <div style="font-weight:700; margin-bottom:10px;">Área restrita</div>
+        <div style="color:var(--text-muted); font-size:14px; margin-bottom:14px;">
+          Só quem organiza a pelada mexe na entrada/saída de mensalistas.
+        </div>
+        <button class="btn btn-grass btn-block" onclick="askAdminPin()">Entrar com PIN</button>
+      </div>
+    `;
+    return;
+  }
+
+  renderElencoList();
+}
+
+function askAdminPin() {
+  const pin = prompt('PIN de organizador:');
+  if (pin === ADMIN_PIN) {
+    State.isAdmin = true;
+    sessionStorage.setItem('clasico_is_admin', 'true');
+    renderElenco();
+  } else if (pin !== null) {
+    alert('PIN incorreto.');
+  }
+}
+
+function renderElencoList() {
+  const container = document.getElementById('elenco-content');
+  const mensalistas = State.players.filter(p => p.status === 'mensalista').sort((a, b) => a.name.localeCompare(b.name));
+
+  const rowHTML = (p) => `
+    <div class="player-row ${!p.active ? 'out' : ''}">
+      <div class="player-row-top">
+        <span class="player-name">${p.name} ${!p.active ? '(inativo)' : ''}</span>
+      </div>
+      <div style="display:flex; gap:8px; margin-top:8px; flex-wrap:wrap;">
+        <button class="card-btn" style="flex:none; padding:0 12px; ${p.default_team === 'Boca' ? 'background:var(--boca-blue); color:#fff;' : ''}" onclick="handleChangeTeam('${p.id}','Boca')">Boca</button>
+        <button class="card-btn" style="flex:none; padding:0 12px; ${p.default_team === 'River' ? 'background:var(--river-red); color:#fff;' : ''}" onclick="handleChangeTeam('${p.id}','River')">River</button>
+        ${p.active
+          ? `<button class="card-btn red" style="flex:none; padding:0 12px;" onclick="handleToggleActive('${p.id}', false)">Desativar</button>`
+          : `<button class="card-btn" style="flex:none; padding:0 12px; border:1px solid var(--grass); color:var(--grass);" onclick="handleToggleActive('${p.id}', true)">Reativar</button>`}
+      </div>
+    </div>
+  `;
+
+  const bocaCount = mensalistas.filter(p => p.active && p.default_team === 'Boca').length;
+  const riverCount = mensalistas.filter(p => p.active && p.default_team === 'River').length;
+  const countTag = (n) => n === 10 ? `<span style="color:var(--grass);">${n}/10</span>` : `<span style="color:var(--card-yellow);">${n}/10 ⚠️</span>`;
+
+  container.innerHTML = `
+    <div class="card">
+      <div class="label">ADICIONAR MENSALISTA</div>
+      <input class="modal-input" id="new-mensalista-name" placeholder="Nome do jogador">
+      <div style="display:flex; gap:10px; margin-bottom:10px;">
+        <select id="new-mensalista-team" class="modal-input" style="margin-bottom:0;">
+          <option value="Boca">Boca Juniors</option>
+          <option value="River">River Plate</option>
+        </select>
+      </div>
+      <input class="modal-input" id="new-mensalista-position" placeholder="Posição (opcional)">
+      <button class="btn btn-grass btn-block" onclick="handleAddMensalista()">+ Adicionar mensalista</button>
+    </div>
+
+    <div class="card" style="display:flex; justify-content:space-around; text-align:center;">
+      <div><div class="label">BOCA</div>${countTag(bocaCount)}</div>
+      <div><div class="label">RIVER</div>${countTag(riverCount)}</div>
+    </div>
+
+    <div class="label" style="margin: 4px 0 10px;">MENSALISTAS ATUAIS</div>
+    ${mensalistas.map(rowHTML).join('')}
+  `;
+}
+
+async function handleAddMensalista() {
+  const name = document.getElementById('new-mensalista-name').value.trim();
+  const team = document.getElementById('new-mensalista-team').value;
+  const position = document.getElementById('new-mensalista-position').value.trim();
+  if (!name) return alert('Digita o nome do jogador.');
+
+  try {
+    const newPlayer = await createMensalista({ name, team, position });
+    State.players.push(newPlayer);
+    renderElencoList();
+  } catch (err) {
+    console.error('Erro ao adicionar mensalista:', err);
+    alert('Não deu pra adicionar agora. Tenta de novo.');
+  }
+}
+
+async function handleToggleActive(playerId, active) {
+  if (!active) {
+    const ok = confirm('Desativar esse jogador? Ele some da lista de presença, mas o histórico de gols/cartões dele é mantido.');
+    if (!ok) return;
+  }
+  try {
+    await updatePlayerActive(playerId, active);
+    const p = State.players.find(pl => pl.id === playerId);
+    if (p) p.active = active;
+    renderElencoList();
+  } catch (err) {
+    console.error('Erro ao atualizar jogador:', err);
+    alert('Não deu pra salvar agora.');
+  }
+}
+
+async function handleChangeTeam(playerId, team) {
+  try {
+    await updatePlayerTeam(playerId, team);
+    const p = State.players.find(pl => pl.id === playerId);
+    if (p) p.default_team = team;
+    renderElencoList();
+  } catch (err) {
+    console.error('Erro ao trocar time:', err);
+    alert('Não deu pra salvar agora.');
+  }
+}
+
+// ============================================================
+// NAVEGAÇÃO ENTRE TABS
+// ============================================================
+const TAB_TITLES = { dashboard: 'Dashboard', sumula: 'Súmula do Domingo', leaderboard: 'Leaderboard', presenca: 'Presença e Escalação', elenco: 'Elenco' };
+
+function goToTab(tab) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('tab-' + tab).classList.add('active');
+  document.querySelectorAll('nav.bottom-nav button').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+  document.getElementById('page-title').textContent = TAB_TITLES[tab];
+
+  if (tab === 'dashboard') renderDashboard();
+  if (tab === 'sumula') renderSumula();
+  if (tab === 'leaderboard') renderLeaderboard();
+  if (tab === 'presenca') {
+    renderPresenca();
+    if (!State.myPlayerId) openIdentityPicker();
+  }
+  if (tab === 'elenco') renderElenco();
+}
+
+document.querySelectorAll('nav.bottom-nav button').forEach(btn => {
+  btn.addEventListener('click', () => goToTab(btn.dataset.tab));
+});
+
+// ============================================================
+// BOOT
+// ============================================================
+(async function boot() {
+  await renderDashboard();
+
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('sw.js').catch(err => console.warn('SW não registrado:', err));
+  }
+
+  // Primeira visita nesse celular: convida a pessoa a se identificar.
+  if (!State.myPlayerId) {
+    setTimeout(() => openIdentityPicker(), 400);
+  }
+})();
+</script>
+</body>
+</html>
